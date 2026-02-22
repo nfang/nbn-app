@@ -3,10 +3,25 @@ import axios from 'axios';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = axios.create({ baseURL: `${BACKEND_URL}/api` });
 
+let accessTokenGetter = null;
+
+export const setAccessTokenGetter = (getter) => {
+  accessTokenGetter = getter;
+};
+
 API.interceptors.request.use((config) => {
-  const token = localStorage.getItem('nn_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
+  return Promise.resolve().then(async () => {
+    let token = localStorage.getItem('nn_token');
+    if (accessTokenGetter) {
+      try {
+        const dynamicToken = await accessTokenGetter();
+        if (dynamicToken) token = dynamicToken;
+      } catch {
+      }
+    }
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+  });
 });
 
 API.interceptors.response.use(

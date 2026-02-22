@@ -12,7 +12,7 @@ import API from '@/lib/api';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, startMagicLink } = useAuth();
   const [magicEmail, setMagicEmail] = useState('');
   const [pinEmail, setPinEmail] = useState('');
   const [pin, setPin] = useState('');
@@ -25,11 +25,11 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await API.post('/auth/magic-link', { email: magicEmail });
+      await startMagicLink(magicEmail);
       setMagicSent(true);
-      toast.success('Magic link sent! Check your email.');
+      toast.success('Continue in Auth0 to receive your magic link email.');
     } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to send magic link');
+      toast.error(err?.message || 'Failed to start magic-link login');
     }
     setLoading(false);
   };
